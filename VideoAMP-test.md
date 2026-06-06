@@ -1,8 +1,10 @@
-# VideoAmp - VGA to Arcade CRT / RGB SCART Interface with Sync Protection and Optional EDID
+# VideoAmp - VGA / Analog RGB CRT Interface with Sync Protection and Optional EDID
 
 > **Work-in-progress note:** This page is based on the current VideoAmp readme, the Gamoover and Arcade-Projects project threads, the VideoAmp EDID wiki, and the V5.2 PCB renders shared by **njz3**. I'm waiting for **njz3 / Bandicoot** approval on the technical wording before publishing.
 
-The **VideoAmp** is a VGA-based analog RGB interface designed by **Bandicoot** and **njz3** for connecting a PC to an arcade CRT monitor or an RGB SCART CRT television.
+The **VideoAmp** is a VGA-based analog RGB interface designed by **Bandicoot** and **njz3** for connecting a PC VGA/RGBHV output to CRT-friendly analog RGB output paths.
+
+In a typical setup this means connecting to an arcade CRT monitor or an RGB SCART CRT television. However, VideoAmp can also be used as a clean RGB/sync interface before another compatible analog device, such as a Component video transcoder or an S-Video/Composite encoder, as long as that device accepts the signal type and scan rate being sent to it.
 
 It combines several CRT-friendly functions in one board:
 
@@ -12,20 +14,25 @@ It combines several CRT-friendly functions in one board:
 - Selectable sync polarity
 - Horizontal frequency protection filters
 - Optional EDID emulation for 15 kHz, 24 kHz, 31 kHz, and super-resolution modes
-- RGB SCART output for consumer CRT TVs
-- RGBS output for arcade monitors
-- VGA pass-through / EDID output
+- RGB SCART output for consumer CRT TVs and compatible SCART RGB devices
+- RGBS output for arcade monitors and compatible RGBS devices
+- VGA pass-through / EDID output with RGBHV or RGB + combined sync options
+- Useful before compatible external transcoders / encoders that accept SCART RGB, RGBS, or VGA/RGBHV input
 - GunCon / GunCon2 sync support
 - Optional simple keyboard emulation
 - Optional JammaMia / MegaAdapter extension support
 ## VideoAmp V5.2 overhead view
 ![VideoAmp V5.2 overhead view](https://github.com/Redemp/Redemp-Batocera-CRT-Script-wiki-repository/blob/main/wiki_page/VideoAMP_images/videoamp-v5.2-overhead-view.png?raw=1)
 
+## VideoAmp V5.2 underside view
+![VideoAmp V5.2 underside view](https://github.com/Redemp/Redemp-Batocera-CRT-Script-wiki-repository/blob/main/wiki_page/VideoAMP_images/videoamp-v5.2-underside-view.png?raw=1)
 ---
 
 ## Important Clarification - VideoAmp Is Not a Scaler
 
 VideoAmp is **not** a scaler, downscaler, transcoder, frame buffer, or video processor.
+
+It can be used before an external transcoder or encoder, but the external device performs that conversion. VideoAmp itself still outputs analog RGB/sync.
 
 It does **not** convert:
 
@@ -52,6 +59,8 @@ A good way to summarize it:
 
 > VideoAmp does not convert the signal after the fact.  
 > It helps the PC generate the correct signal in the first place.
+
+For downstream conversion options, see the Batocera CRT Script page: [Recommended Adapters, Sync Solutions & Transcoders](https://github.com/ZFEbHVUE/Batocera-CRT-Script/wiki/Recommended-Adapters,-Sync-Solutions-&-Transcoders).
 
 ---
 
@@ -118,9 +127,10 @@ VideoAmp
   |-- H/V sync handling and combined sync output
   |-- Horizontal frequency protection
   |
-  +--> RGBS arcade monitor output
-  +--> RGB SCART TV output
-  +--> VGA pass-through / EDID output
+  +--> RGBS arcade monitor / compatible RGBS device output
+  +--> RGB SCART TV / compatible SCART RGB device output
+  +--> VGA pass-through / EDID output, RGBHV or RGB + combined sync depending on jumper setup
+  +--> Compatible external transcoder / encoder input, if the device supports the signal
   +--> GunCon sync connector
   +--> Optional keyboard / extension features
 ```
@@ -154,14 +164,11 @@ This can be useful if you want to feed a CRT through SCART while also keeping th
 ## VideoAmp V5.2 Pro model overhead view
 ![VideoAmp V5.2 Pro model overhead view](https://github.com/Redemp/Redemp-Batocera-CRT-Script-wiki-repository/blob/main/wiki_page/VideoAMP_images/videoamp-v5.2-pro-overhead-view.png?raw=1)
 
-## VideoAmp V5.2 underside view
-![VideoAmp V5.2 underside view](https://github.com/Redemp/Redemp-Batocera-CRT-Script-wiki-repository/blob/main/wiki_page/VideoAMP_images/videoamp-v5.2-underside-view.png?raw=1)
-
 ---
 
 ## Board Connectors and Controls
 
-The V5.2 board has several connection options. The outputs should be treated as different wiring options, not as a normal multi-output video splitter.
+The V5.2 board has several connection options. On the regular model, the outputs should generally be treated as different wiring options, not as a normal multi-output video splitter. The Pro model is better suited for simultaneous output use, as described above.
 
 ![VideoAmp V5.2 side view - RGBS output, VGA output, USB power, DC power](https://github.com/Redemp/Redemp-Batocera-CRT-Script-wiki-repository/blob/main/wiki_page/VideoAMP_images/videoamp-v5.2-side-rgbs-vga-output-power.png?raw=1)
 
@@ -173,14 +180,14 @@ The V5.2 board has several connection options. The outputs should be treated as 
 | **USB / USB-C** | USB connection for the companion app and power, depending on setup. |
 | **VGA IN** | Main VGA input from the PC/GPU. This is RGBHV input. |
 | **VGA +5V jumper** | Allows common 5V connection from the VGA plug when supported. Use with care and only when your setup supports it. |
-| **VGA OUT / Passthrough with EDID** | VGA output path used mainly for pass-through or optional EDID-style setups. This is not a scaler output. |
-| **VGA OUT HSYNC jumper** | Selects what appears on VGA output pin 13: original HSync or combined CSync, depending on jumper position. |
+| **VGA OUT / Passthrough with EDID** | VGA output path used mainly for pass-through or optional EDID-style setups. Depending on jumper configuration, it can be used as normal VGA/RGBHV or as RGB with combined sync on the VGA sync pin. This is not a scaler output. |
+| **VGA OUT HSYNC jumper** | Selects what appears on VGA output pin 13: original HSync for RGBHV-style output, or combined CSync for RGB + sync use over the VGA connector, depending on jumper position. |
 | **SYNC POL** | Selects the combined CSync polarity. Use the position required by your monitor/chassis. |
 | **SYNC OK LED** | Lights when the selected filter accepts the current horizontal frequency and sync is allowed through. |
 | **RGBS OUT pins** | 2.54 mm pin header for RGB + CSync output. |
 | **RGBS/GND terminal** | Screw terminal output for RGB + CSync + ground. Useful for arcade monitor wiring. |
 | **R/G/B gain pots** | Adjustable RGB gain reduction / brightness tuning for the RGBS output. |
-| **SCART OUT** | RGB SCART output for CRT TVs. A 15 kHz 50/60 Hz video signal must be used for normal SCART CRT TVs. |
+| **SCART OUT** | RGB SCART output for CRT TVs or compatible devices with SCART RGB input. A 15 kHz 50/60 Hz video signal must be used for normal SCART CRT TVs. |
 | **AUDIO IN to SCART** | 3.5 mm jack input routed to the SCART connector. |
 | **L/R SWAP jumpers** | Allows left/right audio routing to be swapped if needed. |
 | **KEYBOARD EMU header** | Pin header for simple USB keyboard emulation. Short an input pin to GND to emulate the configured key. |
@@ -212,7 +219,9 @@ Some monitors accept only a specific sync polarity. If the image does not lock, 
 
 The VGA output can expose either the original HSync or the combined CSync on the relevant VGA sync pin, depending on jumper setting.
 
-This can be useful for special pass-through or EDID-related setups, but it does not turn the VGA output into a scaler.
+This means the VGA output can be used as a normal RGBHV-style output, or as RGB with combined sync over the VGA connector for compatible downstream hardware.
+
+This can be useful for special pass-through, EDID-related setups, monitoring, capture, or feeding a compatible external transcoder/encoder. It does not turn the VGA output into a scaler or transcoder.
 
 ### GunCon / GunCon2 Sync
 
@@ -788,6 +797,33 @@ Do not feed 24 kHz or 31 kHz to a normal 15 kHz SCART CRT TV.
 
 ---
 
+## Using VideoAmp Before External Transcoders / Encoders
+
+VideoAmp is not a transcoder or encoder by itself, but it can be useful as the RGB/sync stage before another compatible analog device.
+
+Possible examples:
+
+```text
+VideoAmp SCART OUT -> SCART RGB input on a Component video transcoder
+VideoAmp SCART OUT -> SCART RGB input on an RGB to S-Video/Composite encoder
+VideoAmp VGA OUT as RGBHV -> VGA input on a compatible transcoder
+VideoAmp VGA OUT as RGB + CSync -> HD15/RGBS input on compatible hardware
+```
+
+This can make VideoAmp useful in more setups than only direct arcade monitor or direct RGB SCART TV connections.
+
+Important checks:
+
+- The external device must accept the signal format you are feeding it: SCART RGB, RGBS, or VGA/RGBHV.
+- The external device must support the scan rate: 15 kHz, 24 kHz, 31 kHz, or whatever mode you are using.
+- Sync format and polarity still matter.
+- VideoAmp does not convert the signal to Component, S-Video, or Composite by itself. The downstream device performs that conversion.
+- If using a 15 kHz-only CRT or encoder/transcoder, keep VideoAmp frequency protection configured accordingly.
+
+For examples of compatible adapter categories and related hardware, see: [Recommended Adapters, Sync Solutions & Transcoders](https://github.com/ZFEbHVUE/Batocera-CRT-Script/wiki/Recommended-Adapters,-Sync-Solutions-&-Transcoders).
+
+---
+
 ## Arcade Monitor Usage
 
 For an arcade monitor:
@@ -1029,6 +1065,7 @@ Try:
 - Configurable 15/24/31 kHz protection filters
 - RGB SCART output
 - RGBS arcade monitor output
+- Can feed compatible downstream transcoders / encoders that accept SCART RGB, RGBS, or VGA/RGBHV input
 - Optional EDID emulation for non-Batocera workflows or early boot/log visibility
 - Useful with Intel, AMD, and NVIDIA when the GPU/driver accepts the modes
 - Pairs especially well with Batocera/GroovyArcade on supported AMD hardware using native analog or supported DP-to-VGA DAC output
@@ -1044,7 +1081,7 @@ Try:
 ## Cons / Limitations
 
 - Not a scaler or downscaler
-- Not a transcoder
+- Not a transcoder; external hardware is required for Component, S-Video, or Composite conversion
 - Does not magically make every GPU output every mode
 - Requires correct CRT-safe modelines
 - Requires a GPU/driver that accepts the requested modes
@@ -1136,6 +1173,14 @@ For supported AMD hardware, the better path is DisplayPort through a known-good 
 
 Yes, but treat it as a 15 kHz-only setup unless the TV is known to support other scan rates.
 
+### Can VideoAmp be used with Component / S-Video / Composite transcoders or encoders?
+
+Yes, if the external device accepts the signal VideoAmp is sending.
+
+VideoAmp can provide SCART RGB, RGBS, or VGA/RGBHV-style output depending on the connector and jumper setup. That can be useful before a compatible Component video transcoder or S-Video/Composite encoder.
+
+VideoAmp itself does not perform the Component, S-Video, or Composite conversion. The external transcoder/encoder does that part.
+
 ### Should I still use the Batocera CRT Script safety warnings?
 
 Yes. VideoAmp improves safety, but it does not replace correct setup and CRT-safe monitor profiles.
@@ -1162,7 +1207,8 @@ Yes. VideoAmp improves safety, but it does not replace correct setup and CRT-saf
 
 ### Batocera CRT Script
 
-- [Existing Batocera CRT Script recommended adapters page](https://github.com/ZFEbHVUE/Batocera-CRT-Script/wiki/Recommended-Adapters,-Sync-Solutions-&-Transcoders#-recommended-videoamp)
+- [Recommended Adapters, Sync Solutions & Transcoders](https://github.com/ZFEbHVUE/Batocera-CRT-Script/wiki/Recommended-Adapters,-Sync-Solutions-&-Transcoders)
+- [Existing Batocera CRT Script recommended VideoAmp section](https://github.com/ZFEbHVUE/Batocera-CRT-Script/wiki/Recommended-Adapters,-Sync-Solutions-&-Transcoders#-recommended-videoamp)
 - [Batocera CRT Script DAC page](https://github.com/ZFEbHVUE/Batocera-CRT-Script/wiki/Digital-to-Analog-(DAC))
 - [Batocera CRT Script GPU compatibility section](https://github.com/ZFEbHVUE/Batocera-CRT-Script#-gpu-compatibility-for-crt-output-15khz)
 
