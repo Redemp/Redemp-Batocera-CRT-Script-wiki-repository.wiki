@@ -18,7 +18,7 @@ It combines several CRT-friendly functions in one board:
 - GunCon / GunCon2 sync support
 - Optional simple keyboard emulation
 - Optional JammaMia / MegaAdapter extension support
-
+## VideoAmp V5.2 overhead view
 ![VideoAmp V5.2 overhead view](https://github.com/Redemp/Redemp-Batocera-CRT-Script-wiki-repository/blob/main/wiki_page/VideoAMP_images/videoamp-v5.2-overhead-view.png?raw=1)
 
 ---
@@ -131,12 +131,30 @@ Because the board does not buffer or scale frames, it should not add scaler/fram
 
 ## V5.2 and Pro Model Render Notes
 
-The images below show the **VideoAmp V5.2** board and the **V5.2 Pro model** render.
+The images below show the **VideoAmp V5.2** board and the **VideoAmp V5.2 Pro model** render.
 
-According to the developer note from **njz3**, the Pro model is identical regarding the external connectors. The visible internal difference is that the Pro model has **three amplifier stages in the middle instead of one**.
+According to the developer note from **njz3**, the Pro model uses the same external connector layout as the regular V5.2 model. The main visible internal difference is that the Pro model has **three amplifier stages in the middle instead of one**.
 
+In practice, this means the Pro model is better suited for using more than one output at the same time.
+
+On the regular model, the outputs should generally be treated as alternative connection options rather than outputs intended for simultaneous use. On the Pro model, the additional amplifier stages allow the board to drive both the **SCART OUT** and the **VGA OUT / Passthrough with EDID** at the same time, without the same risk of signal-level drop or visible degradation from loading the video signal.
+
+So the simple difference is:
+
+```text
+Regular V5.2:
+Best used as one active output path at a time.
+
+V5.2 Pro:
+Designed to better support simultaneous output use, such as SCART OUT and VGA OUT at the same time.
+```
+
+This can be useful if you want to feed a CRT through SCART while also keeping the VGA output connected for pass-through, monitoring, capture, testing, or EDID-related use.
+
+## VideoAmp V5.2 Pro model overhead view
 ![VideoAmp V5.2 Pro model overhead view](https://github.com/Redemp/Redemp-Batocera-CRT-Script-wiki-repository/blob/main/wiki_page/VideoAMP_images/videoamp-v5.2-pro-overhead-view.png?raw=1)
 
+## VideoAmp V5.2 underside view
 ![VideoAmp V5.2 underside view](https://github.com/Redemp/Redemp-Batocera-CRT-Script-wiki-repository/blob/main/wiki_page/VideoAMP_images/videoamp-v5.2-underside-view.png?raw=1)
 
 ---
