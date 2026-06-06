@@ -1,6 +1,7 @@
 # VideoAmp - VGA / Analog RGB CRT Interface with Sync Protection and Optional EDID
 
-> **Work-in-progress note:** This page is based on the current VideoAmp readme, the Gamoover and Arcade-Projects project threads, the VideoAmp EDID wiki, and the V5.2 PCB renders shared by **njz3**. I'm waiting for **njz3 / Bandicoot** approval on the technical wording before publishing.
+> **Documentation note:** This page is based on the current VideoAmp readme, the Gamoover and Arcade-Projects project threads, the VideoAmp EDID wiki, and the V5.2 PCB renders shared by **njz3**. The initial technical wording has been reviewed and approved by **njz3 / Bandicoot**, but the page may be updated in the future as the VideoAmp hardware, firmware, companion app, or documentation evolves.
+
 
 The **VideoAmp** is a VGA-based analog RGB interface designed by **Bandicoot** and **njz3** for connecting a PC VGA/RGBHV output to CRT-friendly analog RGB output paths.
 
@@ -21,6 +22,60 @@ It combines several CRT-friendly functions in one board:
 - GunCon / GunCon2 sync support
 - Optional simple keyboard emulation
 - Optional JammaMia / MegaAdapter extension support
+
+---
+## Table of Contents
+<details>
+<summary>📑 Table of Contents (click to expand)</summary>
+---
+
+- [Important Clarification - VideoAmp Is Not a Scaler](#important-clarification---videoamp-is-not-a-scaler)
+- [Why This Matters for Batocera CRT Setups](#why-this-matters-for-batocera-crt-setups)
+  - [Optional EDID Use in Batocera](#optional-edid-use-in-batocera)
+- [Basic Signal Flow](#basic-signal-flow)
+- [V5.2 and Pro Model Render Notes](#v52-and-pro-model-render-notes)
+- [Board Connectors and Controls](#board-connectors-and-controls)
+  - [Connector / Control Overview](#connector--control-overview)
+- [Close-Up: Sync, GunCon, Keyboard Emulation, VGA Options](#close-up-sync-guncon-keyboard-emulation-vga-options)
+- [Close-Up: DIP Switches, RGB Gain, RGBS Output and Audio](#close-up-dip-switches-rgb-gain-rgbs-output-and-audio)
+- [Power Inputs](#power-inputs)
+- [DIP Switches and Frequency Protection](#dip-switches-and-frequency-protection)
+- [EDID Emulation](#edid-emulation)
+  - [Important Batocera Note](#important-batocera-note)
+  - [Optional Single-Resolution EDID for Boot Messages](#optional-single-resolution-edid-for-boot-messages)
+  - [Windows / CRT Emudriver / Switchres CLI Note](#windows--crt-emudriver--switchres-cli-note)
+- [Companion App](#companion-app)
+- [Modelines and EDID Limits](#modelines-and-edid-limits)
+- [Super Resolutions](#super-resolutions)
+  - [Linux / X11 / Frontend Caveat - Super Resolutions Are Not a Universal Workaround](#linux--x11--frontend-caveat---super-resolutions-are-not-a-universal-workaround)
+- [Recommended Resolution Examples](#recommended-resolution-examples)
+- [Using VideoAmp with Batocera CRT Script](#using-videoamp-with-batocera-crt-script)
+  - [15 kHz Arcade Monitor / RGB SCART TV](#15-khz-arcade-monitor--rgb-scart-tv)
+  - [24 kHz Medium-Resolution Arcade Monitor](#24-khz-medium-resolution-arcade-monitor)
+  - [31 kHz Arcade Monitor / PC CRT](#31-khz-arcade-monitor--pc-crt)
+  - [Tri-Sync Monitor](#tri-sync-monitor)
+- [VideoAmp and Switchres](#videoamp-and-switchres)
+- [GroovyMAME Notes](#groovymame-notes)
+- [RetroArch Notes](#retroarch-notes)
+- [SCART TV Usage](#scart-tv-usage)
+- [Using VideoAmp Before External Transcoders / Encoders](#using-videoamp-before-external-transcoders--encoders)
+- [Arcade Monitor Usage](#arcade-monitor-usage)
+- [PC CRT / 31 kHz Usage](#pc-crt--31-khz-usage)
+- [Adapter Compatibility](#adapter-compatibility)
+  - [General VideoAmp EDID Passthrough](#general-videoamp-edid-passthrough)
+  - [Batocera / GroovyArcade AMD Linux Output Path](#batocera--groovyarcade-amd-linux-output-path)
+- [Linux / Batocera Notes](#linux--batocera-notes)
+- [BIOS / Boot Screen Behavior](#bios--boot-screen-behavior)
+- [DOS and Very Old OS Limitations](#dos-and-very-old-os-limitations)
+- [Troubleshooting](#troubleshooting)
+- [Pros](#pros)
+- [Cons / Limitations](#cons--limitations)
+- [Image Gallery](#image-gallery)
+- [Quick FAQ](#quick-faq)
+- [External Links / Sources](#external-links--sources)
+
+</details>
+
 ## VideoAmp V5.2 overhead view
 ![VideoAmp V5.2 overhead view](https://github.com/Redemp/Redemp-Batocera-CRT-Script-wiki-repository/blob/main/wiki_page/VideoAMP_images/videoamp-v5.2-overhead-view.png?raw=1)
 
