@@ -1,12 +1,66 @@
-⚠️ **(Work in progress)** 
+# ⚠️ **(Work in progress)**
+# AMD dGPU & APU Native CRT Mode Support for Linux
 
-# AMD dGPU & APU Interlace Support for CRT Output 
+This page is a compatibility reference for AMD GPUs and APUs when using **native CRT video modes** under Linux with the AMD **15 kHz / low-dot-clock / interlaced kernel patches** and the open-source **`amdgpu`** or legacy **`radeon`** driver.
 
-This page is a compatibility reference for AMD GPUs and APUs when using **interlaced video modes** with the Linux **`amdgpu`** driver, especially for Batocera CRT setups using SwitchRes, GroovyMAME, & RetroArch.
+It covers both:
 
-The main question this page answers is simple:
+- **Low native progressive resolutions**, such as 240p, 288p, 384p, 640x240, and other low-dot-clock CRT modes.
+- **Interlaced CRT resolutions**, such as 480i, 576i, and other arcade/TV interlaced timings.
 
-> **Can this AMD GPU/APU output interlaced CRT modes under Linux?**
+The main question this page answers is:
+
+> **Can this AMD GPU/APU output proper native CRT timings under Linux using a supported analog output path?**
+
+---
+## Table of Contents
+<details>
+<summary>📑 Table of Contents (click to expand)</summary>
+
+- [Status Legend](#status-legend)
+- [Quick Compatibility Table](#quick-compatibility-table)
+- [Important Notes Before Buying](#important-notes-before-buying)
+  - [What “native CRT mode support” means here](#what-native-crt-mode-support-means-here)
+  - [Supported CRT output paths — do not use HDMI](#supported-crt-output-paths-do-not-use-hdmi)
+  - [Super resolutions are not a universal workaround](#super-resolutions-are-not-a-universal-workaround)
+  - [AMD Linux 15 kHz / interlaced patches and CRT Emudriver](#amd-linux-15-khz-interlaced-patches-and-crt-emudriver)
+  - [Older `radeon` cards are still useful](#older-radeon-cards-are-still-useful)
+- [Discrete GPUs](#discrete-gpus)
+  - [Confirmed Supported dGPUs via `amdgpu`](#confirmed-supported-dgpus-via-amdgpu)
+    - [Southern Islands — GCN 1.x / DCE 6.x](#southern-islands-gcn-1x-dce-6x)
+    - [Volcanic Islands — GCN 3.x / DCE 10/11](#volcanic-islands-gcn-3x-dce-1011)
+    - [Vega — GCN 5.x](#vega-gcn-5x)
+    - [RDNA 1 — Navi 1x / DCN 2.0](#rdna-1-navi-1x-dcn-20)
+    - [RDNA 2 — Navi 2x / DCN 3.x](#rdna-2-navi-2x-dcn-3x)
+    - [RDNA 3 — Navi 3x / DCN 3.2+](#rdna-3-navi-3x-dcn-32)
+    - [RDNA 4 — Navi 4x / DCN 4.x-era](#rdna-4-navi-4x-dcn-4x-era)
+  - [Unsupported dGPUs via `amdgpu`](#unsupported-dgpus-via-amdgpu)
+    - [Sea Islands — GCN 2.x / DCE 8.x](#sea-islands-gcn-2x-dce-8x)
+    - [Forcing the legacy `radeon` driver in Batocera](#forcing-the-legacy-radeon-driver-in-batocera)
+  - [Needs Verification / Questionable dGPUs](#needs-verification-questionable-dgpus)
+    - [Polaris — GCN 4.x / Arctic Islands](#polaris-gcn-4x-arctic-islands)
+    - [How to help verify Polaris](#how-to-help-verify-polaris)
+- [APUs](#apus)
+  - [APU Compatibility Summary](#apu-compatibility-summary)
+  - [Unsupported APUs via `amdgpu`](#unsupported-apus-via-amdgpu)
+  - [APUs Needing More Testing](#apus-needing-more-testing)
+  - [Confirmed Supported APUs via `amdgpu`](#confirmed-supported-apus-via-amdgpu)
+    - [Carrizo / Stoney / Wani — GCN 3.x / DCE 10/11.x](#carrizo-stoney-wani-gcn-3x-dce-1011x)
+    - [Raven Ridge — Vega / DCN 1.0](#raven-ridge-vega-dcn-10)
+    - [Picasso — Vega / DCN 1.0](#picasso-vega-dcn-10)
+    - [Renoir — Vega / DCN 2.1 / Zen 2](#renoir-vega-dcn-21-zen-2)
+    - [Lucienne — Vega / DCN 2.1 / Zen 2 Refresh](#lucienne-vega-dcn-21-zen-2-refresh)
+    - [Cezanne — Vega / DCN 2.1 / Zen 3](#cezanne-vega-dcn-21-zen-3)
+    - [Van Gogh — RDNA 2 / DCN 3.x / Zen 2](#van-gogh-rdna-2-dcn-3x-zen-2)
+    - [Rembrandt — RDNA 2 / DCN 3.x / Zen 3+](#rembrandt-rdna-2-dcn-3x-zen-3)
+    - [Phoenix / Hawk Point — RDNA 3 / DCN 3.1.4 / Zen 4](#phoenix-hawk-point-rdna-3-dcn-314-zen-4)
+    - [Strix Point — RDNA 3.5 / DCN 3.2.x / Zen 5 + Zen 5c](#strix-point-rdna-35-dcn-32x-zen-5-zen-5c)
+  - [Handheld Devices](#handheld-devices)
+- [Testing and Reporting Results](#testing-and-reporting-results)
+- [Notes](#notes)
+- [Sources and References](#sources-and-references)
+
+</details>
 
 ---
 
@@ -14,20 +68,20 @@ The main question this page answers is simple:
 
 | Status | Meaning |
 |---|---|
-| ✅ Supported | Interlaced output is confirmed or expected from confirmed architecture-level support. |
+| ✅ Supported | Native CRT mode output is confirmed, or expected from confirmed architecture-level support. |
 | ⚠️ Needs verification | Reports are incomplete, mixed, or device-specific testing is still needed. |
-| ❌ Unsupported via `amdgpu` | Interlaced output does not work correctly with `amdgpu`. |
-| 🔁 Use `radeon` | Interlace may work only with the older legacy `radeon` driver. |
+| ❌ Unsupported via `amdgpu` | Native CRT mode output, native CRT output, or the required 15 kHz behavior does not work correctly with `amdgpu`. |
+| 🔁 Use `radeon` | Native CRT mode output may work only with the older legacy `radeon` driver. |
 
 ---
 
 ## Quick Compatibility Table
 
-| GPU / APU Family | Architecture / Display Engine | Typical Products | Driver | Interlace Status | Notes |
+| GPU / APU Family | Architecture / Display Engine | Typical Products | Driver | Native CRT Mode Support | Notes |
 |---|---|---|---|---|---|
 | Older Radeon HD 5000/6000-era cards | TeraScale / legacy Radeon | HD 5450, HD 6450, etc. | `radeon` | ✅ Supported | Good for lightweight CRT use, but no Vulkan. |
 | Southern Islands dGPU | GCN 1.x / DCE 6.x | HD 7750, R7 240, R9 280X | `amdgpu` | ✅ Supported | Good CRT choice if the card has suitable output. |
-| Sea Islands dGPU | GCN 2.x / DCE 8.x | HD 7790, R7 260X, R9 290/390 | `amdgpu` | ❌ Unsupported | Use `radeon` instead for interlace. |
+| Sea Islands dGPU | GCN 2.x / DCE 8.x | HD 7790, R7 260X, R9 290/390 | `amdgpu` | ❌ Unsupported | Use `radeon` instead for CRT interlace; test the full 15 kHz path carefully. |
 | Volcanic Islands dGPU | GCN 3.x / DCE 10/11 | R9 285, R9 380/380X, Fury | `amdgpu` | ✅ Supported | Tonga/Fiji based cards are confirmed. |
 | Polaris dGPU | GCN 4.x / Arctic Islands | RX 460–590, WX 3100–7100 | `amdgpu` | ⚠️ Needs verification | 31 kHz is generally OK; 15 kHz reports are mixed. |
 | Vega dGPU | GCN 5.x | Vega 56/64, Radeon VII | `amdgpu` | ✅ Supported | Confirmed for Vega 10/20. |
@@ -35,7 +89,7 @@ The main question this page answers is simple:
 | RDNA 2 dGPU | Navi 2x / DCN 3.x | RX 6400–6900 XT | `amdgpu` | ✅ Supported | Confirmed. |
 | RDNA 3 dGPU | Navi 3x / DCN 3.2+ | RX 7600–7900 XTX | `amdgpu` | ✅ Supported | Confirmed. |
 | RDNA 4 dGPU | Navi 4x / DCN 4.x-era | RX 9060/9070 series | `amdgpu` | ✅ Supported | Expected in Batocera v44 and newer. |
-| Early unsupported APUs | TeraScale / early GCN | Llano, Trinity, Kabini, Kaveri | mixed | ❌ Unsupported via `amdgpu` | Several require `radeon` or fail interlace. |
+| Early unsupported APUs | TeraScale / early GCN | Llano, Trinity, Kabini, Kaveri | mixed | ❌ Unsupported via `amdgpu` | Several require `radeon` or fail the needed CRT timings. |
 | Modern Vega APUs | GCN 5.x Vega / DCN 1.x–2.1 | Raven Ridge, Picasso, Renoir, Cezanne | `amdgpu` | ✅ Supported | Confirmed families listed below. |
 | Modern RDNA APUs | RDNA 2 / RDNA 3 / RDNA 3.5 | Van Gogh, Rembrandt, Phoenix, Strix Point | `amdgpu` | ✅ / ⚠️ Mixed by device | Steam Deck confirmed; some new handhelds still need testing. |
 
@@ -43,9 +97,22 @@ The main question this page answers is simple:
 
 ## Important Notes Before Buying
 
+### What “native CRT mode support” means here
+
+In this page, **native CRT mode support** means the GPU/APU and output path can expose and switch to the low-level timings CRT users actually need, not just normal desktop resolutions.
+
+This includes:
+
+- **15 kHz progressive modes**, such as 240p and 288p.
+- **15 kHz interlaced modes**, such as 480i and 576i.
+- **25 kHz and 31 kHz arcade/PC CRT modes**, where relevant.
+- Low-dot-clock modelines generated by SwitchRes or similar tools.
+
+So a device marked as supported is not only about interlace. It means it is considered suitable for the broader AMD Linux CRT workflow, assuming the analog output path is also supported.
+
 ### Supported CRT output paths — do not use HDMI
 
-For supported AMD dGPU/APU Batocera or GroovyArcade Linux setups using the AMD interlaced kernel patches, **HDMI is not a supported CRT output path**.
+For supported AMD dGPU/APU Batocera or GroovyArcade Linux setups using the AMD 15 kHz / low-dot-clock / interlaced kernel patches, **HDMI is not a supported CRT output path**.
 
 Use one of these paths instead:
 
@@ -99,13 +166,13 @@ But they do **not** automatically solve the full Linux frontend and application 
 - Flatpak applications
 - general desktop/frontend layouts
 
-You can sometimes force a frontend such as EmulationStation to fit using XRandR scaling, but that normally introduces bilinear filtering. That is not a clean or recommended replacement for a proper AMD Linux interlaced / low-resolution capable output path.
+You can sometimes force a frontend such as EmulationStation to fit using XRandR scaling, but that normally introduces bilinear filtering. That is not a clean or recommended replacement for a proper AMD Linux native CRT mode capable output path.
 
-Because many AMD dGPUs and APUs are now supported by the AMD Linux interlaced kernel patches, it is usually better to choose a known-good AMD GPU/APU and a supported DisplayPort-to-VGA DAC instead of trying to work around an HDMI-limited output path.
+Because many AMD dGPUs and APUs are now supported by the AMD Linux 15 kHz / low-dot-clock / interlaced kernel patches, it is usually better to choose a known-good AMD GPU/APU and a supported DisplayPort-to-VGA DAC instead of trying to work around an HDMI-limited output path.
 
-### AMD Linux interlaced patches and CRT Emudriver
+### AMD Linux 15 kHz / interlaced patches and CRT Emudriver
 
-The AMD Linux interlaced kernel patch workflow can be understood as the modern open-source Linux evolution of the old Windows CRT Emudriver idea.
+The AMD Linux 15 kHz / low-dot-clock / interlaced kernel patch workflow can be understood as the modern open-source Linux evolution of the old Windows CRT Emudriver idea.
 
 CRT Emudriver is no longer the main maintained path by Calamity. The current direction is Linux and open-source driver/kernel support: the kernel/driver side makes low-resolution, 15 kHz, and interlaced timings usable, while SwitchRes, GroovyMAME, RetroArch, and the frontend choose and apply the correct modes.
 
@@ -123,13 +190,13 @@ The main limitation is that these older cards do **not** support Vulkan, so they
 
 ---
 
-# Discrete GPUs
+## Discrete GPUs
 
-## Confirmed Supported dGPUs via `amdgpu`
+### Confirmed Supported dGPUs via `amdgpu`
 
-These are discrete AMD GPUs where interlaced output is considered supported with the Linux `amdgpu` driver.
+These are discrete AMD GPUs where native CRT mode output is considered supported with the Linux `amdgpu` driver. This includes both low native progressive CRT modes and interlaced CRT modes, assuming the output path and DAC also support the timing.
 
-### Southern Islands — GCN 1.x / DCE 6.x
+#### Southern Islands — GCN 1.x / DCE 6.x
 
 | Products | Notes |
 |---|---|
@@ -155,7 +222,7 @@ These are discrete AMD GPUs where interlaced output is considered supported with
 
 ---
 
-### Volcanic Islands — GCN 3.x / DCE 10/11
+#### Volcanic Islands — GCN 3.x / DCE 10/11
 
 | Products | Notes |
 |---|---|
@@ -168,11 +235,11 @@ These are discrete AMD GPUs where interlaced output is considered supported with
 | FirePro S7100X | Embedded/workstation variant. |
 | Embedded Radeon E8950 | Embedded variant. |
 
-GCN 3.x cards are supported, while **GCN 2.x Sea Islands cards are excluded** from `amdgpu` interlace support.
+GCN 3.x cards are supported, while **GCN 2.x Sea Islands cards are excluded** from `amdgpu` CRT interlace support.
 
 ---
 
-### Vega — GCN 5.x
+#### Vega — GCN 5.x
 
 | Products | Notes |
 |---|---|
@@ -183,11 +250,11 @@ GCN 3.x cards are supported, while **GCN 2.x Sea Islands cards are excluded** fr
 | Radeon Pro V340 | Professional/server variant. |
 | Radeon Vega Mobile GL / XT | Mobile Vega variants. |
 
-Vega 10 and Vega 20 are considered confirmed for interlaced output.
+Vega 10 and Vega 20 are considered confirmed for native CRT mode output.
 
 ---
 
-### RDNA 1 — Navi 1x / DCN 2.0
+#### RDNA 1 — Navi 1x / DCN 2.0
 
 | Products | Notes |
 |---|---|
@@ -199,11 +266,11 @@ Vega 10 and Vega 20 are considered confirmed for interlaced output.
 | Radeon Pro W5500 / W5700 | Workstation variants. |
 | Apple Radeon Pro W5700X | Apple workstation variant. |
 
-RDNA 1 dGPUs are considered confirmed for interlaced output.
+RDNA 1 dGPUs are considered confirmed for native CRT mode output.
 
 ---
 
-### RDNA 2 — Navi 2x / DCN 3.x
+#### RDNA 2 — Navi 2x / DCN 3.x
 
 | Products | Notes |
 |---|---|
@@ -215,11 +282,11 @@ RDNA 1 dGPUs are considered confirmed for interlaced output.
 | Radeon Pro V620 | Professional/server variant. |
 | Apple Radeon Pro W6900X Duo | Apple workstation variant. |
 
-RDNA 2 dGPUs are considered confirmed for interlaced output.
+RDNA 2 dGPUs are considered confirmed for native CRT mode output.
 
 ---
 
-### RDNA 3 — Navi 3x / DCN 3.2+
+#### RDNA 3 — Navi 3x / DCN 3.2+
 
 | Products | Notes |
 |---|---|
@@ -228,11 +295,11 @@ RDNA 2 dGPUs are considered confirmed for interlaced output.
 | Radeon RX 7900 XT / 7900 XTX | Navi 3x. |
 | Radeon Pro W7500 / W7600 / W7800 / W7900 | Workstation variants. |
 
-RDNA 3 dGPUs are considered confirmed for interlaced output.
+RDNA 3 dGPUs are considered confirmed for native CRT mode output.
 
 ---
 
-### RDNA 4 — Navi 4x / DCN 4.x-era
+#### RDNA 4 — Navi 4x / DCN 4.x-era
 
 | Products | Notes |
 |---|---|
@@ -242,17 +309,17 @@ RDNA 3 dGPUs are considered confirmed for interlaced output.
 | Radeon RX 9070 | RDNA 4. |
 | Radeon RX 9070 XT | RDNA 4. |
 
-RDNA 4 dGPUs are expected to support interlaced output via DisplayPort. Batocera support is expected from **v44** and newer.
+RDNA 4 dGPUs are expected to support native CRT mode output via DisplayPort. Batocera support is expected from **v44** and newer.
 
 ---
 
-## Unsupported dGPUs via `amdgpu`
+### Unsupported dGPUs via `amdgpu`
 
-### Sea Islands — GCN 2.x / DCE 8.x
+#### Sea Islands — GCN 2.x / DCE 8.x
 
 Sea Islands GPUs are based on GCN 2.x and can often be loaded with `amdgpu`, but they are **not suitable for interlaced output using `amdgpu`**.
 
-Interlaced modes are either not exposed or fail to activate correctly.
+For these cards, the main confirmed failure is CRT interlace under `amdgpu`: interlaced modes are either not exposed or fail to activate correctly. Low-resolution 15 kHz behavior should also be treated as unsafe for this workflow unless tested with `radeon`.
 
 | GPU / Product | Codename | Display Engine | `amdgpu` Status | Interlace via `amdgpu` | Recommended Action |
 |---|---|---|---|---|---|
@@ -269,7 +336,7 @@ Interlaced modes are either not exposed or fail to activate correctly.
 
 Related page: [Sea Islands (GCN 2.x DCE 8.x): Interlace Unsupported on amdgpu — Use radeon](https://github.com/ZFEbHVUE/Batocera-CRT-Script/wiki/Sea-Islands-(GCN-2.x---DCE-8.x):-Interlace-Unsupported-on-%60amdgpu%60-%E2%80%94-Use-%60radeon%60)
 
-### Forcing the legacy `radeon` driver in Batocera
+#### Forcing the legacy `radeon` driver in Batocera
 
 Batocera can force some AMD GPUs onto `amdgpu` during boot. For Sea Islands GPUs that need `radeon` for interlaced output, disable this behavior in `boot/batocera-boot.conf`:
 
@@ -279,13 +346,13 @@ Batocera can force some AMD GPUs onto `amdgpu` during boot. For Sea Islands GPUs
 amdgpu=false
 ```
 
-This sacrifices newer `amdgpu` features such as Vulkan, but it can restore interlaced CRT output on affected Sea Islands cards.
+This sacrifices newer `amdgpu` features such as Vulkan, but it can restore CRT interlace output on affected Sea Islands cards.
 
 ---
 
-## Needs Verification / Questionable dGPUs
+### Needs Verification / Questionable dGPUs
 
-### Polaris — GCN 4.x / Arctic Islands
+#### Polaris — GCN 4.x / Arctic Islands
 
 Polaris is not listed as fully unsupported, but reports for reliable **15 kHz** output are mixed. Because of that, Polaris should currently be treated as **needs verification** rather than confirmed-good or confirmed-bad.
 
@@ -301,10 +368,10 @@ Polaris is not listed as fully unsupported, but reports for reliable **15 kHz** 
 **Current summary:**
 
 - 31 kHz / 480p is generally reported as OK.
-- 15 kHz / 240p and 480i reports are mixed.
+- 15 kHz native progressive modes and 480i reports are mixed.
 - More testing is needed before marking Polaris fully supported or unsupported.
 
-### How to help verify Polaris
+#### How to help verify Polaris
 
 When testing a Polaris card, please report:
 
@@ -318,7 +385,7 @@ DAC / adapter model:
 If HDMI was used: mark the result as unsupported output path and retest with native analog or DisplayPort
 Cable path: VGA / SCART / Component / other
 switchres.ini monitor profile:
-Mode tested: 240p / 480i / 480p
+Mode tested: 240p / 288p / 480i / 576i / 480p
 Result:
 ```
 
@@ -332,18 +399,18 @@ cat /var/log/Xorg.0.log
 
 ---
 
-# APUs
+## APUs
 
-## APU Compatibility Summary
+### APU Compatibility Summary
 
-| APU Family | GPU Architecture | Driver | Interlace Status | Notes |
+| APU Family | GPU Architecture | Driver | Native CRT Mode Support | Notes |
 |---|---|---|---|---|
 | Llano | TeraScale 2 | `radeon` | ❌ Unsupported via `amdgpu` | Legacy APU family. |
 | Trinity / Richland | VLIW4 / TeraScale 3 | `radeon` | ❌ Unsupported via `amdgpu` | Legacy APU family. |
-| Kabini / Temash | Jaguar + GCN 1.0 | Override / mixed | ❌ Unsupported via `amdgpu` | Exclude for `amdgpu` interlace. |
-| Kaveri / Godavari | GCN 1.1 | Override / mixed | ❌ Unsupported via `amdgpu` | Exclude for `amdgpu` interlace. |
-| Mullins / Beema | GCN 1.1 | Override / mixed | ❌ Unsupported via `amdgpu` | Exclude for `amdgpu` interlace. |
-| Carrizo-L | Puma+ + GCN 1.2 | `radeon` only | ❌ Unsupported via `amdgpu` | Exclude for `amdgpu` interlace. |
+| Kabini / Temash | Jaguar + GCN 1.0 | Override / mixed | ❌ Unsupported via `amdgpu` | Exclude for `amdgpu` native CRT modes. |
+| Kaveri / Godavari | GCN 1.1 | Override / mixed | ❌ Unsupported via `amdgpu` | Exclude for `amdgpu` native CRT modes. |
+| Mullins / Beema | GCN 1.1 | Override / mixed | ❌ Unsupported via `amdgpu` | Exclude for `amdgpu` native CRT modes. |
+| Carrizo-L | Puma+ + GCN 1.2 | `radeon` only | ❌ Unsupported via `amdgpu` | Exclude for `amdgpu` native CRT modes. |
 | Bristol Ridge | Excavator + GCN 1.2 | `amdgpu` | ⚠️ Unconfirmed | Needs testing. |
 | Mendocino | Zen 2 + RDNA 2 | `amdgpu` | ⚠️ Unconfirmed | Needs testing. |
 | Carrizo / Stoney / Wani | GCN 3.x / DCE 10/11.x | `amdgpu` | ✅ Supported | Confirmed family. |
@@ -356,34 +423,34 @@ cat /var/log/Xorg.0.log
 
 ---
 
-## Unsupported APUs via `amdgpu`
+### Unsupported APUs via `amdgpu`
 
-These APUs are not recommended for `amdgpu` interlaced CRT output.
+These APUs are not recommended for `amdgpu` native CRT mode output.
 
 | APU Family | Approx. Era | GPU Gen | Status |
 |---|---:|---|---|
-| Llano | 2011 | TeraScale 2 | ❌ Exclude for `amdgpu` interlace. |
-| Trinity / Richland | 2012–2013 | VLIW4 / TeraScale 3 | ❌ Exclude for `amdgpu` interlace. |
-| Kabini / Temash | 2013 | Jaguar + GCN 1.0 | ❌ Exclude for `amdgpu` interlace. |
-| Kaveri / Godavari | 2014–2015 | GCN 1.1 | ❌ Exclude for `amdgpu` interlace. |
-| Mullins / Beema | 2014 | GCN 1.1 | ❌ Exclude for `amdgpu` interlace. |
-| Carrizo-L | 2015 | GCN 1.2 | ❌ Exclude for `amdgpu` interlace. |
+| Llano | 2011 | TeraScale 2 | ❌ Exclude for `amdgpu` native CRT modes. |
+| Trinity / Richland | 2012–2013 | VLIW4 / TeraScale 3 | ❌ Exclude for `amdgpu` native CRT modes. |
+| Kabini / Temash | 2013 | Jaguar + GCN 1.0 | ❌ Exclude for `amdgpu` native CRT modes. |
+| Kaveri / Godavari | 2014–2015 | GCN 1.1 | ❌ Exclude for `amdgpu` native CRT modes. |
+| Mullins / Beema | 2014 | GCN 1.1 | ❌ Exclude for `amdgpu` native CRT modes. |
+| Carrizo-L | 2015 | GCN 1.2 | ❌ Exclude for `amdgpu` native CRT modes. |
 
 ---
 
-## APUs Needing More Testing
+### APUs Needing More Testing
 
 | APU Family | GPU Gen | Status | Notes |
 |---|---|---|---|
-| Bristol Ridge | GCN 1.2 | ⚠️ Unconfirmed | `amdgpu` can load, but interlace status is not well verified. |
+| Bristol Ridge | GCN 1.2 | ⚠️ Unconfirmed | `amdgpu` can load, but native CRT mode support is not well verified. |
 | Mendocino | RDNA 2 | ⚠️ Unconfirmed | Needs more arcade/CRT-focused testing. |
 | Rembrandt | RDNA 2 / DCN 3.x | ⚠️ Expected / needs verification | Example: Ryzen Z2 Go handhelds. |
 
 ---
 
-## Confirmed Supported APUs via `amdgpu`
+### Confirmed Supported APUs via `amdgpu`
 
-### Carrizo / Stoney / Wani — GCN 3.x / DCE 10/11.x
+#### Carrizo / Stoney / Wani — GCN 3.x / DCE 10/11.x
 
 Excavator-based 6th/7th-gen mobile and desktop APUs.
 
@@ -396,7 +463,7 @@ Excavator-based 6th/7th-gen mobile and desktop APUs.
 
 ---
 
-### Raven Ridge — Vega / DCN 1.0
+#### Raven Ridge — Vega / DCN 1.0
 
 First Zen APUs with Vega graphics.
 
@@ -409,7 +476,7 @@ First Zen APUs with Vega graphics.
 
 ---
 
-### Picasso — Vega / DCN 1.0
+#### Picasso — Vega / DCN 1.0
 
 12 nm Zen+ refresh of Raven Ridge.
 
@@ -421,7 +488,7 @@ First Zen APUs with Vega graphics.
 
 ---
 
-### Renoir — Vega / DCN 2.1 / Zen 2
+#### Renoir — Vega / DCN 2.1 / Zen 2
 
 Ryzen 4000G/U/H APUs.
 
@@ -432,7 +499,7 @@ Ryzen 4000G/U/H APUs.
 
 ---
 
-### Lucienne — Vega / DCN 2.1 / Zen 2 Refresh
+#### Lucienne — Vega / DCN 2.1 / Zen 2 Refresh
 
 Ryzen 5000U OEM refresh of Renoir.
 
@@ -445,7 +512,7 @@ Ryzen 5000U OEM refresh of Renoir.
 
 ---
 
-### Cezanne — Vega / DCN 2.1 / Zen 3
+#### Cezanne — Vega / DCN 2.1 / Zen 3
 
 Ryzen 5000G/U/H APUs with Zen 3 CPU cores.
 
@@ -457,21 +524,21 @@ Ryzen 5000G/U/H APUs with Zen 3 CPU cores.
 
 ---
 
-### Van Gogh — RDNA 2 / DCN 3.x / Zen 2
+#### Van Gogh — RDNA 2 / DCN 3.x / Zen 2
 
 Steam Deck architecture APUs.
 
 | Device / APU | Status | Notes |
 |---|---|---|
-| Steam Deck LCD | ✅ Confirmed | Confirmed working with AMD interlaced patches. |
-| Steam Deck OLED | ✅ Confirmed | Confirmed working with AMD interlaced patches. |
+| Steam Deck LCD | ✅ Confirmed | Confirmed working with AMD 15 kHz / interlaced patches. |
+| Steam Deck OLED | ✅ Confirmed | Confirmed working with AMD 15 kHz / interlaced patches. |
 | ASUS ROG Xbox Ally — Ryzen Z2 A | ⚠️ Awaiting verification | Believed to be related to Van Gogh, but not confirmed for this workflow yet. |
 
 ---
 
-### Rembrandt — RDNA 2 / DCN 3.x / Zen 3+
+#### Rembrandt — RDNA 2 / DCN 3.x / Zen 3+
 
-Rembrandt-related APUs are expected to support interlace through the AMD interlaced patchset, but more direct CRT-focused testing is still needed.
+Rembrandt-related APUs are expected to support native CRT modes through the AMD 15 kHz / interlaced patchset, but more direct CRT-focused testing is still needed.
 
 | Device / APU | Status | Notes |
 |---|---|---|
@@ -479,7 +546,7 @@ Rembrandt-related APUs are expected to support interlace through the AMD interla
 
 ---
 
-### Phoenix / Hawk Point — RDNA 3 / DCN 3.1.4 / Zen 4
+#### Phoenix / Hawk Point — RDNA 3 / DCN 3.1.4 / Zen 4
 
 Ryzen 7040 / 8040 Series APUs with RDNA 3 graphics, including Radeon 780M / 760M class GPUs.
 
@@ -496,11 +563,11 @@ Ryzen 7040 / 8040 Series APUs with RDNA 3 graphics, including Radeon 780M / 760M
 | Ryzen PRO 7540U / 7640U / 7840U |
 | Ryzen PRO 8640U / 8845HS |
 
-Phoenix and Hawk Point APUs are considered interlace-capable via the `amdgpu` driver.
+Phoenix and Hawk Point APUs are considered native CRT mode capable via the `amdgpu` driver.
 
 ---
 
-### Strix Point — RDNA 3.5 / DCN 3.2.x / Zen 5 + Zen 5c
+#### Strix Point — RDNA 3.5 / DCN 3.2.x / Zen 5 + Zen 5c
 
 Ryzen AI 300 Series APUs.
 
@@ -510,16 +577,16 @@ Ryzen AI 300 Series APUs.
 | Ryzen AI 9 365 |
 | Ryzen AI 9 HX 370 |
 
-Strix Point APUs are considered interlace-capable via the `amdgpu` driver.
+Strix Point APUs are considered native CRT mode capable via the `amdgpu` driver.
 
 ---
 
-## Handheld Devices
+### Handheld Devices
 
 | Device | APU | Architecture | Status | Notes |
 |---|---|---|---|---|
-| Steam Deck LCD | Van Gogh | Zen 2 + RDNA 2 | ✅ Confirmed | Confirmed working with AMD interlaced patches. |
-| Steam Deck OLED | Van Gogh | Zen 2 + RDNA 2 | ✅ Confirmed | Confirmed working with AMD interlaced patches. |
+| Steam Deck LCD | Van Gogh | Zen 2 + RDNA 2 | ✅ Confirmed | Confirmed working with AMD 15 kHz / interlaced patches. |
+| Steam Deck OLED | Van Gogh | Zen 2 + RDNA 2 | ✅ Confirmed | Confirmed working with AMD 15 kHz / interlaced patches. |
 | ASUS ROG Ally | Ryzen Z1 / Z1 Extreme | Zen 4 + RDNA 3 | ✅ Supported by APU family | Phoenix-class APU. |
 | ASUS ROG Ally X | Ryzen Z1 Extreme | Zen 4 + RDNA 3 | ✅ Supported by APU family | Phoenix-class APU. |
 | Lenovo Legion Go | Ryzen Z1 Extreme | Zen 4 + RDNA 3 | ✅ Supported by APU family | Phoenix-class APU. |
@@ -531,7 +598,7 @@ Strix Point APUs are considered interlace-capable via the `amdgpu` driver.
 
 ---
 
-# Testing and Reporting Results
+## Testing and Reporting Results
 
 When reporting a new success or failure, please include as much detail as possible:
 
@@ -547,7 +614,7 @@ DAC / adapter / transcoder:
 If HDMI was used: mark the result as unsupported output path and retest with native analog or DisplayPort
 CRT type: 15 kHz TV / PVM / arcade monitor / PC CRT / tri-sync
 switchres.ini monitor profile:
-Mode tested: 240p / 480i / 480p
+Mode tested: 240p / 288p / 480i / 576i / 480p
 Result:
 ```
 
@@ -561,19 +628,19 @@ cat /var/log/Xorg.0.log
 
 ---
 
-# Notes
+## Notes
 
-- Interlace support depends on the GPU architecture, display engine, driver, kernel/Mesa behavior, and output chain.
-- A GPU with driver-level interlace support may still fail if the DAC, adapter, or display path rejects the timing.
+- Native CRT mode support depends on the GPU architecture, display engine, driver, kernel/Mesa behavior, and output chain.
+- A GPU with driver-level CRT mode support may still fail if the DAC, adapter, or display path rejects the timing.
 - For modern AMD dGPUs and APUs, use native analog output where available or a supported DisplayPort-to-VGA DAC.
-- HDMI is not a supported CRT output path for the Batocera / GroovyArcade AMD Linux interlaced workflow.
+- HDMI is not a supported CRT output path for the Batocera / GroovyArcade AMD Linux native CRT mode workflow.
 - Super resolutions are useful for GroovyMAME and RetroArch, but they are not a universal fix for EmulationStation, standalone emulators, ports, native Linux games, Wine, Proton, Flatpak apps, or general frontend scaling.
 - Embedded, OEM, PRO, and workstation variants usually inherit behavior from the same underlying silicon, but they should still be tested when possible.
 - The status labels on this page are practical CRT-use labels, not general Linux compatibility labels.
 
 ---
 
-# Sources and References
+## Sources and References
 
 - [GroovyArcade GPU Support Wiki](https://gitlab.com/groovyarcade/support/-/wikis/2-Pre-Requisites-and-Installation/2.1-Hardware-Suggestions-General#interlace-support-with-amdgpu-driver)
 - [Gentoo Wiki — AMDGPU Feature Support](https://wiki.gentoo.org/wiki/AMDGPU#Feature_support)
