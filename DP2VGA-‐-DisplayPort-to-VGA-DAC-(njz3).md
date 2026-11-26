@@ -34,7 +34,7 @@ It allows compatible GPUs with DisplayPort outputs to provide analog RGB to CRT 
 - [Enclosure and Production](#enclosure-and-production)
   - [Production and Quality Control](#production-and-quality-control)
 - [Troubleshooting](#troubleshooting)
-- [Availability](#availability)
+- [Availability and Ordering](#availability-and-ordering)
 - [Related Wiki Pages](#related-wiki-pages)
 
 </details>
@@ -370,9 +370,22 @@ The dedicated programming interface also provides a means of future firmware mai
 | RGBS-only display does not synchronize | Use a suitable sync combiner and correct signal levels |
 | SPI flash read or verification fails | Stop and check the approved programmer setup, orientation, 3.3 V levels and possible in-circuit interference; contact the developer |
 
-## Availability
+## Availability and Ordering
 
-The DP2VGA is produced in small batches by njz3. Current availability, pricing, shipping and enclosure options should be confirmed with the developer.
+The DP2VGA is produced in small batches by njz3.
+
+**Price for EU customers:** €20
+
+### How to Order
+
+Contact njz3 directly through either of the following:
+
+- **Discord:** `njz3` (Private Message)
+- **Email:** `videoamp dot info at gmail.com`
+
+Please contact njz3 to confirm current stock, shipping costs and ordering arrangements.
+
+Pricing outside the EU may be higher due to international shipping, customs duties and import fees.
 
 ## Related Wiki Pages
 
